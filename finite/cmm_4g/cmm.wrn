@@ -1,0 +1,86 @@
+
+ ***** Note #1 Thu May 14 12:58:41 2026
+
+Mismatch in upper boundaries of macro- and micro-group structure.
+Both limits set to 1.000000E+37.
+
+
+Simulation completed.
+------------------------------------------------- MPI task 9
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 0
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 1)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 5
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 13
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 14
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 15
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 6
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 10
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 11
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 4
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 12
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 3
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 1
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 7
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 8
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
+
+Simulation completed.
+------------------------------------------------- MPI task 2
+Thu May 14 13:00:09 2026  (errors: 0, warnings: 0, notes: 0)
+
