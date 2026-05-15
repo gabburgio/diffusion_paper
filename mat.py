@@ -9,14 +9,14 @@ def mat_diff(P_matrix, lambda_matrix, n):
     current_power = np.eye(P_matrix.shape[0])
     for m in range(1,n):
         current_power = np.dot(current_power, P_matrix)
-        sum_mat += np.dot(current_power, lambda_matrix.copy())
+        sum_mat += lambda_matrix.copy() @ current_power
         
     return sum_mat/3
 
 
 #res_path = "/home/gburgio/Desktop/Physor/downloads/hydrogen/tsl_172/hydrogen_res.m"
 #res_path = "/home/gburgio/Desktop/Physor/downloads/hydrogen/finest_20/hydrogen_res.m"
-res_path = "/home/gburgio/Desktop/Physor/downloads/hydrogen/watt/hydrogen_res.m"
+res_path = "/home/gburgio/Diffusion/hydrogen/watt/hydrogen_res.m"
 
 
 universe = srp.read(res_path).getUniv('0',0,0)
