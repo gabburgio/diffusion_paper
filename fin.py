@@ -16,23 +16,23 @@ def mat_diff(P_matrix, lambda_matrix, n):
 #Select case
 group_number = 70
 if(group_number == 2):
-    res_path = "/home/gburgio/Diffusion/finite/2_dir/2g_res.m"
-    det_path = "/home/gburgio/Diffusion/finite/2_dir/2g_det0.m"
-    cmm_path = "/home/gburgio/Diffusion/finite/cmm_2g/cmm_res.m"
-    #res_path = "/home/gburgio/Diffusion/finite/2g_central/2g_res.m"
-    #det_path = "/home/gburgio/Diffusion/finite/2g_central/2g_det0.m"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2_dir/2g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2_dir/2g_det0.m"
+    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_2g/cmm_res.m"
+    #res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2g_central/2g_res.m"
+    #det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2g_central/2g_det0.m"
 elif(group_number==4):
-    res_path = "/home/gburgio/Diffusion/finite/4g_dir/4g_res.m"
-    det_path = "/home/gburgio/Diffusion/finite/4g_dir/4g_det0.m"
-    cmm_path = "/home/gburgio/Diffusion/finite/cmm_4g/cmm_res.m"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/4g_dir/4g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/4g_dir/4g_det0.m"
+    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_4g/cmm_res.m"
 elif(group_number == 30):
-    res_path = "/home/gburgio/Diffusion/finite/30g_dir_high/30g_res.m"
-    det_path = "/home/gburgio/Diffusion/finite/30g_dir_high/30g_det0.m"
-    cmm_path = "/home/gburgio/Diffusion/finite/cmm_30g/cmm_res.m"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_high/30g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_high/30g_det0.m"
+    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_30g/cmm_res.m"
 elif(group_number == 70):
-    res_path = "/home/gburgio/Diffusion/finite/70g_fast/70g_res.m"
-    det_path = "/home/gburgio/Diffusion/finite/70g_fast/70g_det0.m"
-    cmm_path = "/home/gburgio/Diffusion/finite/cmm_70g/cmm_res.m"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/70g_fast/70g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/70g_fast/70g_det0.m"
+    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_70g/cmm_res.m"
 
 
 # Obtain diffusion coefficients from output files
