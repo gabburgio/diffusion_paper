@@ -65,7 +65,7 @@ collapsed_flux_gradient[1] = -np.sum(fine_gradient[thermal_cutoff:])
 Fick_current_mg = - (coarse_my_d) @ collapsed_flux_gradient
 Fick_current_cmm_collapsed = -np.diag(collapsed_cmm_d) @ collapsed_flux_gradient
 print(collapsed_current)
-#print(Fick_current_mg)
+print(Fick_current_mg)
 print(Fick_current_cmm_collapsed)
 
 
