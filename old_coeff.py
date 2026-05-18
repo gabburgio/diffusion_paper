@@ -16,7 +16,7 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 #res_path = "/home/gburgio/Desktop/Physor/downloads/hydrogen/tsl_172/hydrogen_res.m"
 #res_path = "/home/gburgio/Desktop/Physor/downloads/hydrogen/finest_20/hydrogen_res.m"
-res_path = "/home/gburgio/Diffusion/hydrogen/watt/hydrogen_res.m"
+res_path = "/home/gburgio/Diffusion/diffusion_paper/hydrogen/watt/hydrogen_res.m"
 
 
 universe = srp.read(res_path).getUniv('0',0,0)
@@ -48,14 +48,14 @@ print(cmmtt, cmmff)
 inftt = np.dot(inf_d[thermal_cutoff:]  , flux[thermal_cutoff:]) / np.sum(flux[thermal_cutoff:])
 infff = np.dot(inf_d[:thermal_cutoff-1]  , flux[:thermal_cutoff-1]) / np.sum(flux[:thermal_cutoff-1])
 
-print(inftt, infff)
-
-thermal_flux = np.sum(flux[thermal_cutoff:])
-fast_flux = np.sum(flux[:thermal_cutoff-1])
-total_flux = fast_flux + thermal_flux
-flux_ratios = [fast_flux/total_flux, thermal_flux/total_flux]
-
-print(flux_ratios)
+#print(inftt, infff)
+#
+#thermal_flux = np.sum(flux[thermal_cutoff:])
+#fast_flux = np.sum(flux[:thermal_cutoff-1])
+#total_flux = fast_flux + thermal_flux
+#flux_ratios = [fast_flux/total_flux, thermal_flux/total_flux]
+#
+#print(flux_ratios)
 
 
 

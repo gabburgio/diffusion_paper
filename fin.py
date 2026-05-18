@@ -14,7 +14,7 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-group_number = 70
+group_number = 168
 if(group_number == 2):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2_dir/2g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2_dir/2g_det0.m"
@@ -33,6 +33,11 @@ elif(group_number == 70):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/70g_fast/70g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/70g_fast/70g_det0.m"
     cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_70g/cmm_res.m"
+elif(group_number == 168):
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_det0.m"
+    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_168/cmm_res.m"
+
 
 
 # Obtain diffusion coefficients from output files
@@ -40,6 +45,7 @@ univ_names = ['det_cu1', 'det_cu2']
 inf_d = [np.zeros(group_number) for _ in range(len(univ_names))]
 my_d = [np.zeros((group_number,group_number)) for _ in range(len(univ_names))]
 cmm_universe = (srp.read(cmm_path).getUniv('0',0,0))
+fine_flux = [np.zeros(group_number) for _ in range(len(univ_names))]
 [cmm_d, groups] = [cmm_universe.gc['cmmDiffcoef'], cmm_universe.groups]
 for (i,name) in enumerate(univ_names):
     universe = srp.read(res_path).getUniv(univ_names[i],0,0)
@@ -48,7 +54,9 @@ for (i,name) in enumerate(univ_names):
     lambda_matrix = np.diag(1/inf_tot)
     #P_matrix = np.dot(inf_sp1, lambda_matrix)
     P_matrix = inf_sp1 @ lambda_matrix
-    my_d[i] = mat_diff(P_matrix, lambda_matrix, 200)
+    my_d[i] = mat_diff(P_matrix, lambda_matrix, 400)
+    fine_flux[i] = universe.infExp['infMicroFlx']
+norm_avg_fine_flux = (fine_flux[0] + fine_flux[1])/(2*np.sum(fine_flux[0] + fine_flux[1]))
 
 
 # Obtain current and finite difference flux gradient from det file, compute results
@@ -64,12 +72,26 @@ average_inf_d = (inf_d[1] + inf_d[0])/2
 Fick_current_mg = - (average_my_d) @ flux_gradient
 Fick_current_os = -np.diag(average_inf_d) @ flux_gradient
 Fick_current_cmm = -np.diag(cmm_d) @ flux_gradient
+norm_curr = curr/np.sum(curr)
+
+thermal_cutoff = 131
+collapsed_current =  np.zeros(2)
+collapsed_current[0] = -np.sum(curr[:thermal_cutoff-1])
+collapsed_current[1] = -np.sum(curr[thermal_cutoff:])
+print(collapsed_current)
+
 
 #print(" ")
 #print("ref current = ", curr)
 #print("mg current = ", Fick_current_mg, " relative err = ", np.linalg.norm(curr - Fick_current_mg)/np.linalg.norm(curr))
 #print("os current  = ", Fick_current_os, " relative err = ", np.linalg.norm(curr - Fick_current_os)/np.linalg.norm(curr))
 #print("cmm current = ",Fick_current_cmm, " relative err = ", np.linalg.norm(curr - Fick_current_cmm)/np.linalg.norm(curr))
+
+#print(" ")
+#print("relative err mg current = ", np.linalg.norm(curr - Fick_current_mg)/np.linalg.norm(curr))
+#print("relative err os current = ", np.linalg.norm(curr - Fick_current_os)/np.linalg.norm(curr))
+#print("relative err cmm current  = ", np.linalg.norm(curr - Fick_current_cmm)/np.linalg.norm(curr))
+
 
 
 plt.figure(figsize=(16, 12))
@@ -79,6 +101,8 @@ plt.step(np.flip(groups), np.r_[np.flip(curr), np.flip(curr)[-1]], where='post',
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_os), np.flip(Fick_current_os)[-1]], where='post', label='os current', linewidth=2)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_mg), np.flip(Fick_current_mg)[-1]], where='post', label='Multigroup Current', linewidth=2)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_cmm), np.flip(Fick_current_cmm)[-1]], where='post', label='cmm Current', linewidth=2)
+#plt.step(np.flip(groups), np.r_[np.flip(norm_curr), np.flip(norm_curr)[-1]], where='post', label='Reference Current', linewidth=2)            #for collapsing debug
+#plt.step(np.flip(groups), np.r_[np.flip(norm_avg_fine_flux), np.flip(norm_avg_fine_flux)[-1]], where='post', label='fine flux', linewidth=2)  #for collapsing debug
 plt.rc('legend',fontsize=20)
 plt.tick_params(axis='both', labelsize=20)
 plt.xlabel('Energy (MeV)', fontsize = 20)
