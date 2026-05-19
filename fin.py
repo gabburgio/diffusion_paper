@@ -14,7 +14,7 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-group_number = 168
+group_number = 70
 if(group_number == 2):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2_dir/2g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2_dir/2g_det0.m"
@@ -30,9 +30,12 @@ elif(group_number == 30):
     det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_high/30g_det0.m"
     cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_30g/cmm_res.m"
 elif(group_number == 70):
-    res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/70g_fast/70g_res.m"
-    det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/70g_fast/70g_det0.m"
-    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_70g/cmm_res.m"
+    #res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/70g_fast/70g_res.m"
+    #det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/70g_fast/70g_det0.m"
+    #cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_70g/cmm_res.m"
+    res_path = "/home/gburgio/projects/diffusion_paper/finite/70g_fast/70g_res.m"
+    det_path = "/home/gburgio/projects/diffusion_paper/finite/70g_fast/70g_det0.m"
+    cmm_path = "/home/gburgio/projects/diffusion_paper/finite/cmm_70g/cmm_res.m"
 elif(group_number == 168):
     #res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_res.m"
     #det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_det0.m"
@@ -62,11 +65,11 @@ norm_avg_fine_flux = (fine_flux[0] + fine_flux[1])/(2*np.sum(fine_flux[0] + fine
 
 
 #cmm res.m mg dcoeff
-inf_tot = cmm_universe.infExp['infTot']
-inf_sp1 = np.transpose(universe.infExp['infSp1'].reshape(group_number,group_number))
-lambda_matrix = np.diag(1/inf_tot)
-P_matrix = inf_sp1 @ lambda_matrix
-cmr_my_d = mat_diff(P_matrix, lambda_matrix, 400)
+#inf_tot = cmm_universe.infExp['infTot']
+#inf_sp1 = np.transpose(universe.infExp['infSp1'].reshape(group_number,group_number))
+#lambda_matrix = np.diag(1/inf_tot)
+#P_matrix = inf_sp1 @ lambda_matrix
+#cmr_my_d = mat_diff(P_matrix, lambda_matrix, 400)
 
 
 # Obtain current and finite difference flux gradient from det file, compute results
@@ -81,12 +84,12 @@ Fick_current_mg = - (average_my_d) @ flux_gradient
 Fick_current_os = -np.diag(average_inf_d) @ flux_gradient
 Fick_current_cmm = -np.diag(cmm_d) @ flux_gradient
 
-Fick_current_cmr_mg = - (cmr_my_d) @ flux_gradient
+#Fick_current_cmr_mg = - (cmr_my_d) @ flux_gradient
 
 
 print(" ")
 print("relative err mg current = ", np.linalg.norm(curr - Fick_current_mg)/np.linalg.norm(curr))
-print("relative err mg current = ", np.linalg.norm(curr - Fick_current_cmr_mg)/np.linalg.norm(curr))
+#print("relative err mg current = ", np.linalg.norm(curr - Fick_current_cmr_mg)/np.linalg.norm(curr))
 print("relative err os current = ", np.linalg.norm(curr - Fick_current_os)/np.linalg.norm(curr))
 print("relative err cmm current  = ", np.linalg.norm(curr - Fick_current_cmm)/np.linalg.norm(curr))
 
@@ -98,7 +101,7 @@ plt.yscale('log')
 plt.step(np.flip(groups), np.r_[np.flip(curr), np.flip(curr)[-1]], where='post', label='Reference Current', linewidth=2)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_os), np.flip(Fick_current_os)[-1]], where='post', label='os current', linewidth=2)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_mg), np.flip(Fick_current_mg)[-1]], where='post', label='Multigroup Current', linewidth=2)
-plt.step(np.flip(groups), np.r_[np.flip(Fick_current_cmr_mg), np.flip(Fick_current_mg)[-1]], where='post', label='Multigroup Current cmr', linewidth=2)
+#plt.step(np.flip(groups), np.r_[np.flip(Fick_current_cmr_mg), np.flip(Fick_current_mg)[-1]], where='post', label='Multigroup Current cmr', linewidth=2)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_cmm), np.flip(Fick_current_cmm)[-1]], where='post', label='cmm Current', linewidth=2)
 plt.rc('legend',fontsize=20)
 plt.tick_params(axis='both', labelsize=20)
