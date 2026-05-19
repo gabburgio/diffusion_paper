@@ -22,6 +22,7 @@ for (i,name) in enumerate(univ_names):
     fine_flux[i] = universe.infExp['infMicroFlx']
     groups = universe.groups
 norm_avg_fine_flux = (fine_flux[0] + fine_flux[1])/(2*np.sum(fine_flux[0] + fine_flux[1]))
+norm_flux_grad = (fine_flux[0] - fine_flux[1])/(2*np.sum(fine_flux[0] - fine_flux[1]))
 det = srp.read(det_path)
 curr  = -np.flip(np.array(det.detectors["curr"].tallies))
 norm_curr = curr/np.sum(curr)
@@ -35,6 +36,7 @@ plt.xscale('log')
 plt.yscale('log')
 plt.step(np.flip(groups), np.r_[np.flip(norm_curr), np.flip(norm_curr)[-1]], where='post', label='Reference Current', linewidth=2)            
 plt.step(np.flip(groups), np.r_[np.flip(norm_avg_fine_flux), np.flip(norm_avg_fine_flux)[-1]], where='post', label='fine flux', linewidth=2)  
+plt.step(np.flip(groups), np.r_[np.flip(norm_flux_grad), np.flip(norm_flux_grad)[-1]], where='post', label='fine gradient', linewidth=2)  
 #plt.step(np.flip(groups), np.r_[np.flip(norm_curr), np.flip(norm_curr)[-1]], where='post', label='Reference Current', linewidth=2)            
 #plt.step(np.flip(groups), np.r_[np.flip(norm_avg_fine_flux), np.flip(norm_avg_fine_flux)[-1]], where='post', label='fine flux', linewidth=2)  
 plt.rc('legend',fontsize=20)
