@@ -55,11 +55,18 @@ for (i,name) in enumerate(univ_names):
     (inf_tot, inf_d[i]) = (universe.infExp['infTot'], universe.infExp['infDiffcoef'])
     inf_sp1 = np.transpose(universe.infExp['infSp1'].reshape(group_number,group_number))
     lambda_matrix = np.diag(1/inf_tot)
-    #P_matrix = np.dot(inf_sp1, lambda_matrix)
     P_matrix = inf_sp1 @ lambda_matrix
     my_d[i] = mat_diff(P_matrix, lambda_matrix, 400)
     fine_flux[i] = universe.infExp['infMicroFlx']
 norm_avg_fine_flux = (fine_flux[0] + fine_flux[1])/(2*np.sum(fine_flux[0] + fine_flux[1]))
+
+
+#cmm res.m mg dcoeff
+inf_tot = cmm_universe.infExp['infTot']
+inf_sp1 = np.transpose(universe.infExp['infSp1'].reshape(group_number,group_number))
+lambda_matrix = np.diag(1/inf_tot)
+P_matrix = inf_sp1 @ lambda_matrix
+cmr_my_d = mat_diff(P_matrix, lambda_matrix, 400)
 
 
 # Obtain current and finite difference flux gradient from det file, compute results
@@ -74,10 +81,12 @@ Fick_current_mg = - (average_my_d) @ flux_gradient
 Fick_current_os = -np.diag(average_inf_d) @ flux_gradient
 Fick_current_cmm = -np.diag(cmm_d) @ flux_gradient
 
+Fick_current_cmr_mg = - (cmr_my_d) @ flux_gradient
 
 
 print(" ")
 print("relative err mg current = ", np.linalg.norm(curr - Fick_current_mg)/np.linalg.norm(curr))
+print("relative err mg current = ", np.linalg.norm(curr - Fick_current_cmr_mg)/np.linalg.norm(curr))
 print("relative err os current = ", np.linalg.norm(curr - Fick_current_os)/np.linalg.norm(curr))
 print("relative err cmm current  = ", np.linalg.norm(curr - Fick_current_cmm)/np.linalg.norm(curr))
 
@@ -89,9 +98,8 @@ plt.yscale('log')
 plt.step(np.flip(groups), np.r_[np.flip(curr), np.flip(curr)[-1]], where='post', label='Reference Current', linewidth=2)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_os), np.flip(Fick_current_os)[-1]], where='post', label='os current', linewidth=2)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_mg), np.flip(Fick_current_mg)[-1]], where='post', label='Multigroup Current', linewidth=2)
+plt.step(np.flip(groups), np.r_[np.flip(Fick_current_cmr_mg), np.flip(Fick_current_mg)[-1]], where='post', label='Multigroup Current cmr', linewidth=2)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_cmm), np.flip(Fick_current_cmm)[-1]], where='post', label='cmm Current', linewidth=2)
-#plt.step(np.flip(groups), np.r_[np.flip(norm_curr), np.flip(norm_curr)[-1]], where='post', label='Reference Current', linewidth=2)            #for collapsing debug
-#plt.step(np.flip(groups), np.r_[np.flip(norm_avg_fine_flux), np.flip(norm_avg_fine_flux)[-1]], where='post', label='fine flux', linewidth=2)  #for collapsing debug
 plt.rc('legend',fontsize=20)
 plt.tick_params(axis='both', labelsize=20)
 plt.xlabel('Energy (MeV)', fontsize = 20)

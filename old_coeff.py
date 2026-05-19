@@ -16,7 +16,8 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 #res_path = "/home/gburgio/Desktop/Physor/downloads/hydrogen/tsl_172/hydrogen_res.m"
 #res_path = "/home/gburgio/Desktop/Physor/downloads/hydrogen/finest_20/hydrogen_res.m"
-res_path = "/home/gburgio/Diffusion/diffusion_paper/hydrogen/watt/hydrogen_res.m"
+#res_path = "/home/gburgio/Diffusion/diffusion_paper/hydrogen/watt/hydrogen_res.m"
+res_path = "/home/gburgio/projects/diffusion_paper/hydrogen/watt/hydrogen_res.m"
 
 
 universe = srp.read(res_path).getUniv('0',0,0)

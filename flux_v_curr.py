@@ -33,8 +33,10 @@ norm_curr = curr/np.sum(curr)
 plt.figure(figsize=(16, 12))
 plt.xscale('log')
 plt.yscale('log')
-plt.step(np.flip(groups), np.r_[np.flip(norm_curr), np.flip(norm_curr)[-1]], where='post', label='Reference Current', linewidth=2)            #for collapsing debug
-plt.step(np.flip(groups), np.r_[np.flip(norm_avg_fine_flux), np.flip(norm_avg_fine_flux)[-1]], where='post', label='fine flux', linewidth=2)  #for collapsing debug
+plt.step(np.flip(groups), np.r_[np.flip(norm_curr), np.flip(norm_curr)[-1]], where='post', label='Reference Current', linewidth=2)            
+plt.step(np.flip(groups), np.r_[np.flip(norm_avg_fine_flux), np.flip(norm_avg_fine_flux)[-1]], where='post', label='fine flux', linewidth=2)  
+#plt.step(np.flip(groups), np.r_[np.flip(norm_curr), np.flip(norm_curr)[-1]], where='post', label='Reference Current', linewidth=2)            
+#plt.step(np.flip(groups), np.r_[np.flip(norm_avg_fine_flux), np.flip(norm_avg_fine_flux)[-1]], where='post', label='fine flux', linewidth=2)  
 plt.rc('legend',fontsize=20)
 plt.tick_params(axis='both', labelsize=20)
 plt.xlabel('Energy (MeV)', fontsize = 20)

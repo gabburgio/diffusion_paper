@@ -34,6 +34,15 @@ for (i,name) in enumerate(univ_names):
     universe = srp.read(fine_res_path).getUniv(univ_names[i],0,0)
     inf_tot = universe.infExp['infTot']
     inf_sp1 = np.transpose(universe.infExp['infSp1'].reshape(fine_group_number,fine_group_number))
+
+    #Sp1 error estimation
+    inf_sp1_err = np.transpose(universe.infUnc['infSp1'].reshape(fine_group_number,fine_group_number))
+    abs_err_sp1 = np.multiply(inf_sp1, inf_sp1_err)
+    weighted_err_sp1 = np.average(abs_err_sp1/np.average(inf_sp1))
+    unweighted_err_sp1 = np.average(inf_sp1_err)
+    #print(weighted_err_sp1)
+    print(unweighted_err_sp1)
+
     lambda_matrix = np.diag(1/inf_tot)
     P_matrix = inf_sp1 @ lambda_matrix
     fine_my_d[i] = mat_diff(P_matrix, lambda_matrix, 200)
@@ -67,9 +76,9 @@ collapsed_flux_gradient[1] = -np.sum(fine_gradient[thermal_cutoff:])
 #Compute currents
 Fick_current_mg = - (coarse_my_d) @ collapsed_flux_gradient
 Fick_current_cmm_collapsed = -np.diag(collapsed_cmm_d) @ collapsed_flux_gradient
-print(collapsed_current)
-print(Fick_current_mg)
-print(Fick_current_cmm_collapsed)
+#print(collapsed_current)
+#print(Fick_current_mg)
+#print(Fick_current_cmm_collapsed)
 
 #print(coarse_my_d)
 #print(collapsed_cmm_d)
