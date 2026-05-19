@@ -14,7 +14,7 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-group_number = 70
+group_number = 168
 if(group_number == 2):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2_dir/2g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/2_dir/2g_det0.m"
