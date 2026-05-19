@@ -17,9 +17,12 @@ fine_group_number = 168
 coarse_group_number = 2
 
 if(fine_group_number == 168 and coarse_group_number==2):
-    fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_res.m"
-    fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_det0.m"
-    fine_cmm_path  = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_168/cmm_res.m"
+    #fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_res.m"
+    #fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_det0.m"
+    #fine_cmm_path  = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_168/cmm_res.m"
+    fine_res_path = "/home/gburgio/projects/diffusion_paper/finite/fine/fine_res.m"
+    fine_det_path = "/home/gburgio/projects/diffusion_paper/finite/fine/fine_det0.m"
+    fine_cmm_path  ="/home/gburgio/projects/diffusion_paper/finite/cmm_168/cmm_res.m"
     thermal_cutoff = 131
 
 
@@ -68,9 +71,9 @@ print(collapsed_current)
 print(Fick_current_mg)
 print(Fick_current_cmm_collapsed)
 
-
-
-
+#print(coarse_my_d)
+#print(collapsed_cmm_d)
+#print(Fick_current_cmm_collapsed)
 
 
 

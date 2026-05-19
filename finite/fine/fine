@@ -4,9 +4,9 @@ set seed 1439390399
 
 surf 2 cuboid             -30  30   -100 100  -100 100
 surf source_surf cuboid   -30  30   -100 100  -100 100 
-surf det_surf_1  cuboid    27  28   -100 100  -100 100 
-surf det_surf_2  cuboid    28  29   -100 100  -100 100 
-surf current_s   px   28
+surf det_surf_1  cuboid    27.5  28.5   -100 100  -100 100 
+surf det_surf_2  cuboid    28.5  29.5   -100 100  -100 100 
+surf current_s   px   28.5
 
 cell source_cell source_cu void -source_surf
 cell det_cell_1  det_cu1   void -det_surf_1
@@ -34,7 +34,7 @@ det flux2 n dc det_cell_2 de micro168g
 det curr  n ds current_s 0 de micro168g
 
 src fast_src n  se 20  sc source_cell    
-set nps 30000000000 500		
+set nps 80000000000 500		
 set srcrate 10000000
 
 include "/dss/dsshome1/0F/ge65rud2/group_structures/micro168g.inp" 

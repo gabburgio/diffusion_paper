@@ -34,9 +34,12 @@ elif(group_number == 70):
     det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/70g_fast/70g_det0.m"
     cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_70g/cmm_res.m"
 elif(group_number == 168):
-    res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_res.m"
-    det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_det0.m"
-    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_168/cmm_res.m"
+    #res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_res.m"
+    #det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_det0.m"
+    #cmm_path = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_168/cmm_res.m"
+    res_path = "/home/gburgio/projects/diffusion_paper/finite/fine/fine_res.m"
+    det_path = "/home/gburgio/projects/diffusion_paper/finite/fine/fine_det0.m"
+    cmm_path = "/home/gburgio/projects/diffusion_paper/finite/cmm_168/cmm_res.m"
 
 
 
@@ -61,8 +64,6 @@ norm_avg_fine_flux = (fine_flux[0] + fine_flux[1])/(2*np.sum(fine_flux[0] + fine
 
 # Obtain current and finite difference flux gradient from det file, compute results
 det = srp.read(det_path)
-normalization_volume = 10000            #tallies are unnormalized, but they would be divided by the same number
-normalization_surface = 10000
 flux1 = np.flip(np.array(det.detectors["flux1"].tallies)) #must be flipped from (TF) to (FT) because Xs are (FT)
 flux2 = np.flip(np.array(det.detectors["flux2"].tallies))
 curr  = -np.flip(np.array(det.detectors["curr"].tallies))
@@ -72,25 +73,13 @@ average_inf_d = (inf_d[1] + inf_d[0])/2
 Fick_current_mg = - (average_my_d) @ flux_gradient
 Fick_current_os = -np.diag(average_inf_d) @ flux_gradient
 Fick_current_cmm = -np.diag(cmm_d) @ flux_gradient
-norm_curr = curr/np.sum(curr)
-
-thermal_cutoff = 131
-collapsed_current =  np.zeros(2)
-collapsed_current[0] = -np.sum(curr[:thermal_cutoff-1])
-collapsed_current[1] = -np.sum(curr[thermal_cutoff:])
-print(collapsed_current)
 
 
-#print(" ")
-#print("ref current = ", curr)
-#print("mg current = ", Fick_current_mg, " relative err = ", np.linalg.norm(curr - Fick_current_mg)/np.linalg.norm(curr))
-#print("os current  = ", Fick_current_os, " relative err = ", np.linalg.norm(curr - Fick_current_os)/np.linalg.norm(curr))
-#print("cmm current = ",Fick_current_cmm, " relative err = ", np.linalg.norm(curr - Fick_current_cmm)/np.linalg.norm(curr))
 
-#print(" ")
-#print("relative err mg current = ", np.linalg.norm(curr - Fick_current_mg)/np.linalg.norm(curr))
-#print("relative err os current = ", np.linalg.norm(curr - Fick_current_os)/np.linalg.norm(curr))
-#print("relative err cmm current  = ", np.linalg.norm(curr - Fick_current_cmm)/np.linalg.norm(curr))
+print(" ")
+print("relative err mg current = ", np.linalg.norm(curr - Fick_current_mg)/np.linalg.norm(curr))
+print("relative err os current = ", np.linalg.norm(curr - Fick_current_os)/np.linalg.norm(curr))
+print("relative err cmm current  = ", np.linalg.norm(curr - Fick_current_cmm)/np.linalg.norm(curr))
 
 
 
@@ -111,7 +100,7 @@ plt.legend()
 plt.grid(True, linestyle='--', alpha=0.6)
 plt.tight_layout()
 plt.savefig("nome")
-
+plt.show()
 
 
 
