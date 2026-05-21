@@ -17,13 +17,20 @@ fine_group_number = 168
 coarse_group_number = 2
 
 if(fine_group_number == 168 and coarse_group_number==2):
-    #fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_res.m"
-    #fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_det0.m"
-    #fine_cmm_path  = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_168/cmm_res.m"
-    fine_res_path = "/home/gburgio/projects/diffusion_paper/finite/fine/fine_res.m"
-    fine_det_path = "/home/gburgio/projects/diffusion_paper/finite/fine/fine_det0.m"
-    fine_cmm_path  ="/home/gburgio/projects/diffusion_paper/finite/cmm_168/cmm_res.m"
+    fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_res.m"
+    fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/fine/fine_det0.m"
+    fine_cmm_path  = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_watt_TSL/cmm_res.m"
+    #fine_res_path = "/home/gburgio/projects/diffusion_paper/finite/fine/fine_res.m"
+    #fine_det_path = "/home/gburgio/projects/diffusion_paper/finite/fine/fine_det0.m"
+    #fine_cmm_path  ="/home/gburgio/projects/diffusion_paper/finite/cmm_168/cmm_res.m"
     thermal_cutoff = 131
+
+if(fine_group_number == 30 and coarse_group_number==2):
+    fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_watt_TSL/30g_res.m"
+    fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_watt_TSL/30g_det0.m"
+    fine_cmm_path  = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_30g_watt_TSL/cmm_res.m"
+    thermal_cutoff = 27
+
 
 
 # Obtain All Fine Data
@@ -41,12 +48,12 @@ for (i,name) in enumerate(univ_names):
     weighted_err_sp1 = np.average(abs_err_sp1/np.average(inf_sp1))
     unweighted_err_sp1 = np.average(inf_sp1_err)
     #print(weighted_err_sp1)
-    print(unweighted_err_sp1)
+    #print(unweighted_err_sp1)
 
     lambda_matrix = np.diag(1/inf_tot)
     P_matrix = inf_sp1 @ lambda_matrix
     fine_my_d[i] = mat_diff(P_matrix, lambda_matrix, 200)
-    fine_flux[i] = universe.infExp['infMicroFlx']
+    fine_flux[i] = universe.infExp['infFlx']
 
 avg_fine_my_d = (fine_my_d[0] + fine_my_d[1])/2
 avg_fine_flux = (fine_flux[0] + fine_flux[1])/2
@@ -76,9 +83,9 @@ collapsed_flux_gradient[1] = -np.sum(fine_gradient[thermal_cutoff:])
 #Compute currents
 Fick_current_mg = - (coarse_my_d) @ collapsed_flux_gradient
 Fick_current_cmm_collapsed = -np.diag(collapsed_cmm_d) @ collapsed_flux_gradient
-#print(collapsed_current)
-#print(Fick_current_mg)
-#print(Fick_current_cmm_collapsed)
+print(collapsed_current)
+print(Fick_current_mg)
+print(Fick_current_cmm_collapsed)
 
 #print(coarse_my_d)
 #print(collapsed_cmm_d)

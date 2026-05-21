@@ -1,0 +1,36 @@
+%  ------  Geometry
+
+surf 2 cuboid             -30  30   -100 100  -100 100
+surf source_surf cuboid   -30  30   -100 100  -100 100 
+
+cell source_cell source_cu void -source_surf
+cell  3  0  hydro     -2
+cell 99  0  outside   2     
+
+mat hydro   -0.79  moder lwtr 1001  %Roughly 10 times the density of hydrogen in water
+  1001.03c  1
+
+% ------ Run options   ###################################################################################################################################################
+
+set acelib "/dss/dssfs02/lwp-dss-0001/pn34pe/pn34pe-dss-0000/Cross_Sections/ENDF7.1-edepmode/sss_endfb7_edepmode_photon.xdata"
+set declib "/dss/dssfs02/lwp-dss-0001/pn34pe/pn34pe-dss-0000/Cross_Sections/ENDF7.1-edepmode/sss_endfb7_edepmode.dec"
+set nfylib "/dss/dssfs02/lwp-dss-0001/pn34pe/pn34pe-dss-0000/Cross_Sections/ENDF7.1-edepmode/sss_endfb7_edepmode.nfy"
+set pdatadir "/dss/dssfs02/lwp-dss-0001/pn34pe/pn34pe-dss-0000/Cross_Sections/Photon-Data"
+therm lwtr lwe7.00t
+
+set gbuf 10000                              
+set nbuf 200
+set bc 2 2 2
+set cmm 1
+set gcu 0
+
+%src fast_src n  se 20  sc source_cell   
+src watt_src n  se -1.2895 sc source_cell
+
+set nps 200000000 500		
+set srcrate 10000000
+
+include "/dss/dsshome1/0F/ge65rud2/group_structures/njoy-ign3.inp" 
+set micro njoy-ign3
+set nfg njoy-ign3
+
