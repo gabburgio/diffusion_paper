@@ -26,7 +26,7 @@ if(fine_group_number == 168 and coarse_group_number==2):
     thermal_cutoff = 131
 
 if(fine_group_number == 30 and coarse_group_number==2):
-    fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_watt_TSL/30g_res.m"
+    fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_fine_grad/30g_res.m"
     fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_watt_TSL/30g_det0.m"
     fine_cmm_path  = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_30g_watt_TSL/cmm_res.m"
     thermal_cutoff = 27
@@ -43,10 +43,10 @@ for (i,name) in enumerate(univ_names):
     inf_sp1 = np.transpose(universe.infExp['infSp1'].reshape(fine_group_number,fine_group_number))
 
     #Sp1 error estimation
-    inf_sp1_err = np.transpose(universe.infUnc['infSp1'].reshape(fine_group_number,fine_group_number))
-    abs_err_sp1 = np.multiply(inf_sp1, inf_sp1_err)
-    weighted_err_sp1 = np.average(abs_err_sp1/np.average(inf_sp1))
-    unweighted_err_sp1 = np.average(inf_sp1_err)
+    #inf_sp1_err = np.transpose(universe.infUnc['infSp1'].reshape(fine_group_number,fine_group_number))
+    #abs_err_sp1 = np.multiply(inf_sp1, inf_sp1_err)
+    #weighted_err_sp1 = np.average(abs_err_sp1/np.average(inf_sp1))
+    #unweighted_err_sp1 = np.average(inf_sp1_err)
     #print(weighted_err_sp1)
     #print(unweighted_err_sp1)
 
@@ -58,7 +58,7 @@ for (i,name) in enumerate(univ_names):
 avg_fine_my_d = (fine_my_d[0] + fine_my_d[1])/2
 avg_fine_flux = (fine_flux[0] + fine_flux[1])/2
 fine_gradient = (fine_flux[0] - fine_flux[1])/2
-fine_current = np.flip(srp.read(fine_det_path).detectors["curr"].tallies)   #current is the only det data, hence the only TF
+fine_current = np.flip(srp.read(fine_det_path).detectors["curr"].tallies)   #current is the only det data, hence the only TF which needs flipping
 fine_cmm_d =  (srp.read(fine_cmm_path).getUniv('0',0,0)).gc['cmmDiffcoef']
 
 #Obtain All Coarse Data (everything is FT now)
