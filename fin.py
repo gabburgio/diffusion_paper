@@ -13,23 +13,23 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-group_number = 30
+group_number = 70
 thickness = 1
 if(group_number == 30):
-    res_path = "/home/gburgio/Diffusion/diffusion_paper/30g_finite/30g_watt/30g_res.m"
-    det_path = "/home/gburgio/Diffusion/diffusion_paper/30g_finite/30g_watt/30g_det0.m"
-    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/30g_finite/cmm_30g_watt/cmm_res.m"
-    plot_path = "/home/gburgio/Diffusion/diffusion_paper/30g_finite/30g_watt/nome.png"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_fine_grad/30g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_fine_grad/30g_det0.m"
+    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/30g/cmm_30g_watt/cmm_res.m"
+    plot_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_fine_grad/nome.png"
 elif(group_number == 70):
-    res_path = "/home/gburgio/Diffusion/diffusion_paper/70g_finite/70g_fast/70g_res.m"
-    det_path = "/home/gburgio/Diffusion/diffusion_paper/70g_finite/70g_fast/70g_det0.m"
-    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/70g_finite/cmm_70g/cmm_res.m"
-    plot_path = "/home/gburgio/Diffusion/diffusion_paper/70g_finite/70g_fast/nome.png"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/70g/70g_watt/70g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/70g/70g_watt/70g_det0.m"
+    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/70g/cmm_70g_watt/cmm_res.m"
+    plot_path = "/home/gburgio/Diffusion/diffusion_paper/70g/70g_watt/nome.png"
 elif(group_number == 168):
-    res_path = "/home/gburgio/Diffusion/diffusion_paper/fine_finite/fine_10cm_wtsl_high/fine_res.m"
-    det_path = "/home/gburgio/Diffusion/diffusion_paper/fine_finite/fine_10cm_wtsl_high/fine_det0.m"
-    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/fine_finite/cmm_wtsl_168/cmm_res.m"
-    plot_path = "/home/gburgio/Diffusion/diffusion_paper/fine_finite/fine_10cm_wtsl_high/nome.png"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/fine/fine_10cm_wtsl_high/fine_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/fine/fine_10cm_wtsl_high/fine_det0.m"
+    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/fine/cmm_wtsl_168/cmm_res.m"
+    plot_path = "/home/gburgio/Diffusion/diffusion_paper/fine/fine_10cm_wtsl_high/nome.png"
 
 
 
@@ -62,15 +62,18 @@ average_inf_d = (inf_d[1] + inf_d[0])/2
 Fick_current_mg = (average_my_d) @ flux_gradient
 Fick_current_os = np.diag(average_inf_d) @ flux_gradient
 Fick_current_cmm = np.diag(cmm_d) @ flux_gradient
-#rel_err_grad = np.sqrt((fine_flux[0] * fine_flux_unc[0])**2 + (fine_flux[1] * fine_flux_unc[1])**2) / np.abs(fine_flux[0] - fine_flux[1])
+rel_err_grad = np.sqrt((fine_flux[0] * fine_flux_unc[0])**2 + (fine_flux[1] * fine_flux_unc[1])**2) / np.abs(fine_flux[0] - fine_flux[1])
 mg_string = str("rel err mg = " +  str(round(np.linalg.norm(curr - Fick_current_mg)/np.linalg.norm(curr), 4)) )
 os_string = str("rel err os = " +  str(round(np.linalg.norm(curr - Fick_current_os)/np.linalg.norm(curr), 4)) )
 cmm_string = str("rel err cmm = " +  str(round(np.linalg.norm(curr - Fick_current_cmm)/np.linalg.norm(curr), 4)) )
 
+print(rel_err_grad)
 
 plt.figure(figsize=(16, 12))
 plt.xscale('log')
 plt.yscale('log')
+ax = plt.gca()
+ax.set_ylim(1, 500000)
 plt.step(np.flip(groups), np.r_[np.flip(curr), np.flip(curr)[-1]], where='post', label='Reference Current', linewidth=4)
 #plt.errorbar(np.flip(groups[:-1]), np.flip(curr), yerr=np.flip(curr_abserr), fmt='none', ecolor='black', elinewidth=1, capsize=3, alpha=0.8, label='Absolute Error ref current')
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_os), np.flip(Fick_current_os)[-1]], where='post', label=os_string, linewidth=1)
