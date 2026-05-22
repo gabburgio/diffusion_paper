@@ -2,11 +2,11 @@
 
 set seed 1439390399
 
-surf 2 cuboid             -30  30   -100 100  -100 100
-surf source_surf cuboid   -30  30   -100 100  -100 100 
-surf det_surf_1  cuboid    27  28   -100 100  -100 100 
-surf det_surf_2  cuboid    28  29   -100 100  -100 100 
-surf current_s   px   28
+surf 2 cuboid             -10  10     -100 100  -100 100
+surf source_surf cuboid   -10  10     -100 100  -100 100 
+surf det_surf_1  cuboid    7.5  8.5   -100 100  -100 100 
+surf det_surf_2  cuboid    8.5  9.5   -100 100  -100 100 
+surf current_s   px        8.5
 
 cell source_cell source_cu void -source_surf
 cell det_cell_1  det_cu1   void -det_surf_1
@@ -14,7 +14,7 @@ cell det_cell_2  det_cu2   void -det_surf_2
 cell  3  0  hydro     -2
 cell 99  0  outside   2     
 
-mat hydro   -0.79   %Roughly 10 times the density of hydrogen in water
+mat hydro   -0.79  %moder lwtr 1001  %Roughly 10 times the density of hydrogen in water
   1001.03c  1
 
 % ------ Run options   ###################################################################################################################################################
@@ -23,18 +23,19 @@ set acelib "/dss/dssfs02/lwp-dss-0001/pn34pe/pn34pe-dss-0000/Cross_Sections/ENDF
 set declib "/dss/dssfs02/lwp-dss-0001/pn34pe/pn34pe-dss-0000/Cross_Sections/ENDF7.1-edepmode/sss_endfb7_edepmode.dec"
 set nfylib "/dss/dssfs02/lwp-dss-0001/pn34pe/pn34pe-dss-0000/Cross_Sections/ENDF7.1-edepmode/sss_endfb7_edepmode.nfy"
 set pdatadir "/dss/dssfs02/lwp-dss-0001/pn34pe/pn34pe-dss-0000/Cross_Sections/Photon-Data"
+%therm lwtr lwe7.00t
 
 set gbuf 10000                              
 set nbuf 200
 set bc 1 2 2
 set gcu det_cu1 det_cu2 
 
-det flux1 n dc det_cell_1 de njoy-ign3 
-det flux2 n dc det_cell_2 de njoy-ign3 
 det curr  n ds current_s 0 de njoy-ign3 
 
-src fast_src n  se 16  sc source_cell    
-set nps 1000000000 500		
+%src fast_src n  se 16  sc source_cell    
+src watt_src n  se -1.2895 sc source_cell
+
+set nps 80000000000 500		
 set srcrate 10000000
 
 include "/dss/dsshome1/0F/ge65rud2/group_structures/njoy-ign3.inp" 
