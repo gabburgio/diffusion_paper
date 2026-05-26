@@ -2,15 +2,23 @@
 
 set seed 1439390399
 
-surf 2 cuboid             -30  30   -100 100  -100 100
-surf source_surf cuboid   -30  30   -100 100  -100 100 
-surf det_surf_1  cuboid    27.8  28   -100 100  -100 100 
-surf det_surf_2  cuboid    28  28.2   -100 100  -100 100 
-surf current_s   px   28
+surf 2 cuboid             -5    5       -100 100  -100 100
+surf source_surf cuboid   -5    5       -100 100  -100 100 
+surf det_surf_1  cuboid    3.99 4       -100 100  -100 100 
+surf det_surf_2  cuboid    4    4.01    -100 100  -100 100 
+surf det_surf_3  cuboid    3.9  4       -100 100  -100 100 
+surf det_surf_4  cuboid    4    4.1     -100 100  -100 100 
+surf det_surf_5  cuboid    3.5  4       -100 100  -100 100 
+surf det_surf_6  cuboid    4    4.5     -100 100  -100 100 
+surf current_s   px        4
 
 cell source_cell source_cu void -source_surf
 cell det_cell_1  det_cu1   void -det_surf_1
 cell det_cell_2  det_cu2   void -det_surf_2
+cell det_cell_3  det_cu3   void -det_surf_3
+cell det_cell_4  det_cu4   void -det_surf_4
+cell det_cell_5  det_cu5   void -det_surf_5
+cell det_cell_6  det_cu6   void -det_surf_6
 cell  3  0  hydro     -2
 cell 99  0  outside   2     
 
@@ -28,14 +36,13 @@ set pdatadir "/dss/dssfs02/lwp-dss-0001/pn34pe/pn34pe-dss-0000/Cross_Sections/Ph
 set gbuf 10000                              
 set nbuf 200
 set bc 1 2 2
-set gcu det_cu1 det_cu2 
+set gcu det_cu1 det_cu2 det_cu3 det_cu4 det_cu5 det_cu6
 
 det curr  n ds current_s 0 de njoy-ign3 
 
-%src fast_src n  se 16  sc source_cell    
 src watt_src n  se -1.2895 sc source_cell
 
-set nps 10000000000 500		
+set nps 80000000000 500		
 set srcrate 10000000
 
 include "/dss/dsshome1/0F/ge65rud2/group_structures/njoy-ign3.inp" 

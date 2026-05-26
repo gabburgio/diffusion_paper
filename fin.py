@@ -13,13 +13,13 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-group_number = 70
+group_number = 30
 thickness = 1
 if(group_number == 30):
-    res_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_fine_grad/30g_res.m"
-    det_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_fine_grad/30g_det0.m"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_finegrad/30g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_finegrad/30g_det0.m"
     cmm_path = "/home/gburgio/Diffusion/diffusion_paper/30g/cmm_30g_watt/cmm_res.m"
-    plot_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_fine_grad/nome.png"
+    plot_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_finegrad/nome.png"
 elif(group_number == 70):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/70g/70g_watt/70g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/70g/70g_watt/70g_det0.m"
