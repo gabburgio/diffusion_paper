@@ -13,13 +13,13 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-group_number = 168
+group_number = 30
 thickness = 1
 if(group_number == 30):
-    res_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_finegrad/30g_res.m"
-    det_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_finegrad/30g_det0.m"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_highgrad/30g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_highgrad/30g_det0.m"
     cmm_path = "/home/gburgio/Diffusion/diffusion_paper/30g/cmm_30g_watt/cmm_res.m"
-    plot_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_finegrad/nome.png"
+    plot_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_highgrad/nome.png"
 elif(group_number == 70):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/70g/70g_20MeV/70g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/70g/70g_20MeV/70g_det0.m"
@@ -79,7 +79,7 @@ ax.set_ylim(1, 500000)
 plt.step(np.flip(groups), np.r_[np.flip(curr), np.flip(curr)[-1]], where='post', label='Reference Current', linewidth=2)
 #plt.errorbar(np.flip(groups[:-1]), np.flip(curr), yerr=np.flip(curr_abserr), fmt='none', ecolor='black', elinewidth=1, capsize=3, alpha=0.8, label='Absolute Error ref current')
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_os), np.flip(Fick_current_os)[-1]], where='post', label=os_string, linewidth=1)
-plt.step(np.flip(groups), np.r_[np.flip(Fick_current_mg), np.flip(Fick_current_mg)[-1]], where='post', label=mg_string, linewidth=2)
+plt.step(np.flip(groups), np.r_[np.flip(Fick_current_mg), np.flip(Fick_current_mg)[-1]], where='post', label=mg_string, linewidth=1)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_cmm), np.flip(Fick_current_cmm)[-1]], where='post', label=cmm_string, linewidth=1)
 plt.rc('legend',fontsize=20)
 plt.tick_params(axis='both', labelsize=20)
