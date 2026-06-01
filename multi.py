@@ -13,7 +13,11 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-group_number = 30
+group_number = 69
+[superfine, fine, thick] = [0.01, 0.1, 0.5]
+[epithermal_cutoff, thermal_cutoff] = [15, 69]
+#univ_names = ['det_cu5', 'det_cu6', 'det_cu1', 'det_cu2', 'det_cu3', 'det_cu4']
+univ_names = ['det_cu5', 'det_cu6', 'det_cu3', 'det_cu4', 'det_cu3', 'det_cu4']    #for 2 det
 if(group_number == 30):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_multi/30g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_multi/30g_det0.m"
@@ -33,8 +37,6 @@ if(group_number == 172):
 
 
 # Obtain diffusion coefficients from output files
-#univ_names = ['det_cu5', 'det_cu6', 'det_cu1', 'det_cu2', 'det_cu3', 'det_cu4']
-univ_names = ['det_cu5', 'det_cu6', 'det_cu3', 'det_cu4', 'det_cu3', 'det_cu4']    #for double det
 inf_d = [np.zeros(group_number) for _ in range(len(univ_names))]
 my_d = [np.zeros((group_number,group_number)) for _ in range(len(univ_names))]
 cmm_universe = (srp.read(cmm_path).getUniv('0',0,0))
@@ -55,8 +57,6 @@ for (i,name) in enumerate(univ_names):
 
 #Obtain flux gradient and current
 curr  = -np.flip(np.array(srp.read(det_path).detectors["curr"].tallies))
-[superfine, fine, thick] = [0.01, 0.1, 0.5]
-[epithermal_cutoff, thermal_cutoff] = [2, 69]
 [superfine_flux_gradient, superfine_flux] = [(flux_data[2] - flux_data[3])/(superfine**2), (flux_data[2] + flux_data[3])/(superfine**2)]            
 [fine_flux_gradient, fine_flux] = [(flux_data[4] - flux_data[5])/(fine**2), (flux_data[4] + flux_data[5])/(fine**2)]            
 [thick_flux_gradient, thick_flux]  = [(flux_data[0] - flux_data[1])/(thick**2), (flux_data[0] + flux_data[1])/(thick**2)]            
@@ -66,6 +66,9 @@ curr  = -np.flip(np.array(srp.read(det_path).detectors["curr"].tallies))
 [flux_gradient[thermal_cutoff:], flux[thermal_cutoff:]] = [superfine_flux_gradient[thermal_cutoff:], superfine_flux[thermal_cutoff:]]
 #flux_gradient[:epithermal_cutoff] = curr[:epithermal_cutoff]/cmm_d[:epithermal_cutoff]    #for debugging
 
+
+print(fine_flux_gradient)
+print(thick_flux_gradient)
 
 
 Fick_current_mg = (my_d) @ flux_gradient
@@ -78,7 +81,7 @@ cmm_string = str("rel err cmm = " +  str(round(np.linalg.norm((curr - Fick_curre
 group_sizes = -np.diff(groups)
 [curr_distr, mg_curr_distr, os_curr_distr, cmm_curr_distr] = [curr/group_sizes, Fick_current_mg/group_sizes, Fick_current_os/group_sizes, Fick_current_cmm/group_sizes]
 diff_parameter = np.multiply(flux_gradient, (1/inf_tot))/(flux)
-print(diff_parameter)
+#print(diff_parameter)
 
 
 plt.figure(figsize=(16, 12))
