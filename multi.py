@@ -14,9 +14,9 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 #Select case
 group_number = 69
-[superfine, fine, thick] = [0.1, 2.5, 1.5]
+[superfine, fine, thick] = [0.01, 0.1, 0.7]
 [epithermal_cutoff, thermal_cutoff] = [0, 69]
-univ_names = ['det_cu3', 'det_cu4', 'det_cu9', 'det_cu10', 'det_cu1', 'det_cu2']    #thick, superfine, fine
+univ_names = ['det_cu5', 'det_cu6', 'det_cu1', 'det_cu2', 'det_cu3', 'det_cu4']    #thick, superfine, fine
 #univ_names = ['det_cu5', 'det_cu6', 'det_cu3', 'det_cu4', 'det_cu3', 'det_cu4']    #for 2 det
 if(group_number == 30):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_multi/30g_res.m"
@@ -24,10 +24,10 @@ if(group_number == 30):
     cmm_path = "/home/gburgio/Diffusion/diffusion_paper/30g/cmm_30g_watt/cmm_res.m"
     plot_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_multi/nome.png"
 if(group_number == 69):
-    res_path = "/home/gburgio/projects/diffusion_paper/69g/69g_penta/69g_res.m"
-    det_path = "/home/gburgio/projects/diffusion_paper/69g/69g_penta/69g_det0.m"
-    cmm_path = "/home/gburgio/projects/diffusion_paper/69g/cmm_69g_watt/cmm_res.m"
-    plot_path = "/home/gburgio/projects/diffusion_paper/69g/69g_penta/nome.png"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt/69g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt/69g_det0.m"
+    cmm_path = "/home/gburgio/Diffusion/diffusion_paper/69g/cmm_69g_watt/cmm_res.m"
+    plot_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt/nome.png"
 if(group_number == 172):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/172g/172g_watt_highgrad/172g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/172g/172g_watt_highgrad/172g_det0.m"

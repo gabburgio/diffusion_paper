@@ -13,18 +13,18 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-group_number = 30
-[fine, coarse] = [ 0.1, 0.5]
+group_number = 69
+[fine, coarse] = [ 0.1, 0.7]
 if(group_number == 30):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_multi/30g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_multi/30g_det0.m"
     cmm_path = "/home/gburgio/Diffusion/diffusion_paper/30g/cmm_30g_watt/cmm_res.m"
     plot_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_multi/nome.png"
 if(group_number == 69):
-    res_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt_highgrad/69g_res.m"
-    det_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt_highgrad/69g_det0.m"
+    res_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt/69g_res.m"
+    det_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt/69g_det0.m"
     cmm_path = "/home/gburgio/Diffusion/diffusion_paper/69g/cmm_69g_watt/cmm_res.m"
-    plot_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt_highgrad/nome.png"
+    plot_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt/nome.png"
 if(group_number == 172):
     res_path = "/home/gburgio/Diffusion/172g/172g_watt/172g_res.m"
     det_path = "/home/gburgio/Diffusion/172g/172g_watt/172g_det0.m"
@@ -57,8 +57,8 @@ for (i,name) in enumerate(univ_names):
 curr  = -np.flip(np.array(srp.read(det_path).detectors["curr"].tallies))
 [fine_flux_gradient, fine_flux] = [(flux_data[2] - flux_data[3])/(fine**2), (flux_data[2] + flux_data[3])/(fine**2)]            
 [coarse_flux_gradient, coarse_flux]  = [(flux_data[0] - flux_data[1])/(coarse**2), (flux_data[0] + flux_data[1])/(coarse**2)]            
-#flux_gradient = (fine_flux_gradient - coarse_flux_gradient*((fine/coarse)**2))/(1-((fine/coarse)**2))
-flux_gradient = ( coarse_flux_gradient - fine_flux_gradient*((fine/coarse)**2))/(1-((fine/coarse)**2))
+flux_gradient = (fine_flux_gradient - coarse_flux_gradient*((fine/coarse)**2))/(1-((fine/coarse)**2))
+#flux_gradient = ( coarse_flux_gradient - fine_flux_gradient*((fine/coarse)**2))/(1-((fine/coarse)**2))
 
 
 
@@ -80,7 +80,7 @@ ax = plt.gca()
 ax.set_ylim(1, 500000)
 plt.step(np.flip(groups), np.r_[np.flip(curr), np.flip(curr)[-1]], where='post', label='Reference Current', linewidth=2)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_os), np.flip(Fick_current_os)[-1]], where='post', label=os_string, linewidth=1)
-plt.step(np.flip(groups), np.r_[np.flip(Fick_current_mg), np.flip(Fick_current_mg)[-1]], where='post', label=mg_string, linewidth=2)
+plt.step(np.flip(groups), np.r_[np.flip(Fick_current_mg), np.flip(Fick_current_mg)[-1]], where='post', label=mg_string, linewidth=1)
 plt.step(np.flip(groups), np.r_[np.flip(Fick_current_cmm), np.flip(Fick_current_cmm)[-1]], where='post', label=cmm_string, linewidth=1)
 plt.rc('legend',fontsize=20)
 plt.tick_params(axis='both', labelsize=20)
