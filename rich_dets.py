@@ -16,8 +16,8 @@ def mat_diff(P_matrix, lambda_matrix, n):
 group_number = 69
 #[fine, coarse] = [ 1, 2]
 #det_names = ['flux1', 'flux2', 'flux3', 'flux4']
-#[fine, coarse] = [ 0.5, 1]
-#det_names = ['flux3', 'flux4', 'flux5', 'flux6']
+[fine, coarse] = [ 0.5, 1]
+det_names = ['flux3', 'flux4', 'flux5', 'flux6']
 [fine, coarse] = [ 0.1, 0.5]
 det_names = ['flux5', 'flux6', 'flux7', 'flux8']    #Coarse, fine
 
@@ -30,7 +30,7 @@ if(group_number == 69):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_symmetric/69g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_symmetric/69g_det0.m"
     cmm_path = "/home/gburgio/Diffusion/diffusion_paper/69g/cmm_69g_watt/cmm_res.m"
-    plot_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_symmetric/nome.png"
+    plot_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_symmetric/nome_finest.png"
 if(group_number == 172):
     res_path = "/home/gburgio/Diffusion/172g/172g_watt/172g_res.m"
     det_path = "/home/gburgio/Diffusion/172g/172g_watt/172g_det0.m"
