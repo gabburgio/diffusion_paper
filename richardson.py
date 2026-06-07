@@ -13,8 +13,8 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-group_number = 69
-[fine, coarse] = [ 1, 2]
+group_number = 175
+[fine, coarse] = [ 0.5, 1]
 if(group_number == 30):
     res_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_multi/30g_res.m"
     det_path = "/home/gburgio/Diffusion/diffusion_paper/30g/30g_watt_multi/30g_det0.m"
@@ -30,11 +30,17 @@ if(group_number == 172):
     det_path = "/home/gburgio/Diffusion/172g/172g_watt/172g_det0.m"
     cmm_path = "/home/gburgio/Diffusion/172g/cmm_172g_watt/cmm_res.m"
     plot_path = "/home/gburgio/Diffusion/172g/172g_watt/nome.png"
+if(group_number == 175):
+    res_path = "/home/gburgio/projects/diffusion_paper/175g/175g/175g_res.m"
+    det_path = "/home/gburgio/projects/diffusion_paper/175g/175g/175g_det0.m"
+    cmm_path = "/home/gburgio/projects/diffusion_paper/175g/cmm_175g_watt/cmm_res.m"
+    plot_path = "/home/gburgio/projects/diffusion_paper/175g/175g/nome_coarse.png"
+
 
 
 
 # Obtain diffusion coefficients from output files
-univ_names = ['det_cu1', 'det_cu2', 'det_cu3', 'det_cu4']     #Coarse, fine
+univ_names = ['det_cu5', 'det_cu6', 'det_cu3', 'det_cu4']     #Coarse, fine
 inf_d = [np.zeros(group_number) for _ in range(len(univ_names))]
 my_d = [np.zeros((group_number,group_number)) for _ in range(len(univ_names))]
 cmm_universe = (srp.read(cmm_path).getUniv('0',0,0))
