@@ -13,7 +13,7 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-fine_group_number = 168
+fine_group_number = 70
 coarse_group_number = 2
 
 if(fine_group_number == 168 and coarse_group_number==2):
@@ -21,12 +21,11 @@ if(fine_group_number == 168 and coarse_group_number==2):
     fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/fine/fine_10cm_wtsl_high/fine_det0.m"
     fine_cmm_path = "/home/gburgio/Diffusion/diffusion_paper/fine/cmm_wtsl_168/cmm_res.m"
     thermal_cutoff = 131
-
-if(fine_group_number == 30 and coarse_group_number==2):
-    fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_fine_grad/30g_res.m"
-    fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/finite/30g_dir_watt_TSL/30g_det0.m"
-    fine_cmm_path  = "/home/gburgio/Diffusion/diffusion_paper/finite/cmm_30g_watt_TSL/cmm_res.m"
-    thermal_cutoff = 27
+if(fine_group_number == 70 and coarse_group_number==2):
+    fine_res_path = "/home/gburgio/projects/diffusion_paper/70g/70g_20MeV/70g_res.m"
+    fine_det_path = "/home/gburgio/projects/diffusion_paper/70g/70g_20MeV/70g_det0.m"
+    fine_cmm_path = "/home/gburgio/projects/diffusion_paper/70g/cmm_70g_20MeV/cmm_res.m"
+    thermal_cutoff = 2
 
 
 
@@ -38,15 +37,6 @@ for (i,name) in enumerate(univ_names):
     universe = srp.read(fine_res_path).getUniv(univ_names[i],0,0)
     inf_tot = universe.infExp['infTot']
     inf_sp1 = np.transpose(universe.infExp['infSp1'].reshape(fine_group_number,fine_group_number))
-
-    #Sp1 error estimation
-    #inf_sp1_err = np.transpose(universe.infUnc['infSp1'].reshape(fine_group_number,fine_group_number))
-    #abs_err_sp1 = np.multiply(inf_sp1, inf_sp1_err)
-    #weighted_err_sp1 = np.average(abs_err_sp1/np.average(inf_sp1))
-    #unweighted_err_sp1 = np.average(inf_sp1_err)
-    #print(weighted_err_sp1)
-    #print(unweighted_err_sp1)
-
     lambda_matrix = np.diag(1/inf_tot)
     P_matrix = inf_sp1 @ lambda_matrix
     fine_my_d[i] = mat_diff(P_matrix, lambda_matrix, 200)
