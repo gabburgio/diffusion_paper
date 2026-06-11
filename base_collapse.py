@@ -35,6 +35,7 @@ P_matrix = inf_sp1 @ lambda_matrix
 fine_my_d = mat_diff(P_matrix, lambda_matrix, 200)
 fine_flux = universe.infExp['infFlx']
 fine_cmm_d =  (srp.read(fine_cmm_path).getUniv('0',0,0)).gc['cmmDiffcoef']
+fine_inf_d =  (srp.read(fine_cmm_path).getUniv('0',0,0)).infExp['infDiffcoef']
 
 
 
@@ -49,13 +50,15 @@ collapsed_cmm_d = np.zeros(2)
 collapsed_cmm_d[0] = np.dot(fine_cmm_d[:thermal_cutoff], fine_flux[:thermal_cutoff]) / np.sum(fine_flux[:thermal_cutoff])    #F
 collapsed_cmm_d[1] = np.dot(fine_cmm_d[thermal_cutoff:], fine_flux[thermal_cutoff:]) / np.sum(fine_flux[thermal_cutoff:])    #T
 
+collapsed_inf_d = np.zeros(2)
+collapsed_inf_d[0] = np.dot(fine_inf_d[:thermal_cutoff], fine_flux[:thermal_cutoff]) / np.sum(fine_flux[:thermal_cutoff])    #F
+collapsed_inf_d[1] = np.dot(fine_inf_d[thermal_cutoff:], fine_flux[thermal_cutoff:]) / np.sum(fine_flux[thermal_cutoff:])    #T
 
 
-#print(Fick_current_mg)
-#print(Fick_current_cmm_collapsed)
+
 print(coarse_my_d)
 print(collapsed_cmm_d)
-#print(Fick_current_cmm_collapsed)
+print(collapsed_inf_d)
 
 
 
