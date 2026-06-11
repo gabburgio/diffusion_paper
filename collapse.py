@@ -13,24 +13,23 @@ def mat_diff(P_matrix, lambda_matrix, n):
 
 
 #Select case
-fine_group_number = 70
+fine_group_number = 69
 coarse_group_number = 2
-
+univ_names = ['det_cu5', 'det_cu6']
 if(fine_group_number == 168 and coarse_group_number==2):
     fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/fine/fine_10cm_wtsl_high/fine_res.m"
     fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/fine/fine_10cm_wtsl_high/fine_det0.m"
     fine_cmm_path = "/home/gburgio/Diffusion/diffusion_paper/fine/cmm_wtsl_168/cmm_res.m"
     thermal_cutoff = 131
-if(fine_group_number == 70 and coarse_group_number==2):
-    fine_res_path = "/home/gburgio/projects/diffusion_paper/70g/70g_20MeV/70g_res.m"
-    fine_det_path = "/home/gburgio/projects/diffusion_paper/70g/70g_20MeV/70g_det0.m"
-    fine_cmm_path = "/home/gburgio/projects/diffusion_paper/70g/cmm_70g_20MeV/cmm_res.m"
+if(fine_group_number == 69 and coarse_group_number==2):
+    fine_res_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt_highgrad/69g_res.m"
+    fine_det_path = "/home/gburgio/Diffusion/diffusion_paper/69g/69g_watt_highgrad/69g_det0.m"
+    fine_cmm_path = "/home/gburgio/Diffusion/diffusion_paper/69g/cmm_69g_watt/cmm_res.m"
     thermal_cutoff = 2
 
 
 
 # Obtain All Fine Data
-univ_names = ['det_cu1', 'det_cu2']
 fine_my_d = [np.zeros((fine_group_number,fine_group_number)) for _ in range(len(univ_names))]
 fine_flux = [np.zeros(fine_group_number) for _ in range(len(univ_names))]
 for (i,name) in enumerate(univ_names):
