@@ -49,6 +49,20 @@ CASES = {
         default_width=0.1,
         legend_loc="lower right",
     ),
+    # Same Watt source, current surface 0.5 cm from the vacuum boundary.
+    "69g_watt_highgrad": dict(
+        n_groups=69,
+        res=REPO / "69g/69g_watt_highgrad/69g_res.m",
+        det=REPO / "69g/69g_watt_highgrad/69g_det0.m",
+        cmm=REPO / "69g/cmm_69g_watt/cmm_res.m",
+        out_dir=REPO / "69g/69g_watt_highgrad",
+        pairs={
+            0.1: ("det_cu3", "det_cu4"),
+            0.5: ("det_cu5", "det_cu6"),
+        },
+        default_width=0.1,
+        legend_loc="lower right",
+    ),
     "70g_20MeV": dict(
         n_groups=70,
         res=REPO / "70g/70g_20MeV/70g_res.m",
