@@ -33,7 +33,7 @@ from matplotlib.ticker import LogLocator, NullFormatter
 REPO = Path(__file__).resolve().parent
 
 # Cases. `pairs` maps cell width h (cm) -> (inner, outer) gcu universes that
-# straddle the current surface.
+# straddle the current surface; `legend_loc` puts the legend in an empty corner.
 CASES = {
     "69g_watt": dict(
         n_groups=69,
@@ -47,6 +47,17 @@ CASES = {
             0.7: ("det_cu5", "det_cu6"),
         },
         default_width=0.1,
+        legend_loc="lower right",
+    ),
+    "70g_20MeV": dict(
+        n_groups=70,
+        res=REPO / "70g/70g_20MeV/70g_res.m",
+        det=REPO / "70g/70g_20MeV/70g_det0.m",
+        cmm=REPO / "70g/cmm_70g_20MeV/cmm_res.m",
+        out_dir=REPO / "70g/70g_20MeV",
+        pairs={1.0: ("det_cu1", "det_cu2")},
+        default_width=1.0,
+        legend_loc="upper left",
     ),
 }
 
@@ -55,9 +66,11 @@ CASES = {
 # a second encoding so the curves stay distinguishable in grayscale print.
 REFERENCE = dict(label="Reference (Monte Carlo tally)", color="0.1", ls="-", lw=2.4)
 METHODS = {
-    "os": dict(label="Fick, out-scatter $D$", color="#f47230", ls=(0, (4, 1.5))),
-    "mg": dict(label="Fick, multigroup matrix $D$", color="#00b894", ls=(0, (1, 1))),
-    "cmm": dict(label="Fick, CMM $D$", color="#257de0", ls="-"),
+    "os": dict(label="Fick, out-scatter $D$", short="Out-scatter",
+               color="#f47230", ls=(0, (4, 1.5))),
+    "mg": dict(label="Fick, multigroup matrix $D$", short="Multigroup matrix",
+               color="#00b894", ls=(0, (1, 1))),
+    "cmm": dict(label="Fick, CMM $D$", short="CMM", color="#257de0", ls="-"),
 }
 
 
@@ -107,7 +120,34 @@ def compute(case, width):
     )
 
 
-def plot(data, out_stem):
+def _clip_outliers(ax, edges, ref, fick, factor=0.1):
+    """Keep the log y-axis on the bulk of the data.
+
+    Fick values below `factor` times the smallest reference value (e.g. a
+    near-zero CMM coefficient in a sink group) would stretch the axis by
+    decades; put the axis floor below the remaining data instead and label
+    each off-scale group with its value.
+    """
+    floor = factor * ref.min()
+    off = {k: np.flatnonzero(v < floor) for k, v in fick.items()}
+    if not any(idx.size for idx in off.values()):
+        return
+    in_range = np.concatenate([ref] + [v[v >= floor] for v in fick.values()])
+    ax.set_ylim(bottom=in_range.min() / 2.0)
+    for key, idx in off.items():
+        for g in idx:
+            x = np.sqrt(edges[g] * edges[g + 1])
+            # Vertical arrow down to the axis floor, from the text's lower-left corner.
+            ax.annotate(f"{METHODS[key]['short']}: {fick[key][g]:.2g}\n(off scale)",
+                        xy=(x, 0.0), xytext=(x, 0.30),
+                        xycoords=("data", "axes fraction"),
+                        textcoords=("data", "axes fraction"),
+                        ha="left", va="bottom", fontsize=8.5, color="0.2",
+                        arrowprops=dict(arrowstyle="->", color="0.2", lw=0.7,
+                                        relpos=(0.0, 0.0), shrinkA=0, shrinkB=0))
+
+
+def plot(data, out_stem, legend_loc="lower right"):
     edges, j_ref = data["edges"], data["j_ref"]
     du = np.log(edges[1:] / edges[:-1])                   # lethargy width per group
 
@@ -126,14 +166,18 @@ def plot(data, out_stem):
     })
     fig, ax = plt.subplots(figsize=(7.0, 4.2), layout="constrained")
 
-    ax.stairs(j_ref / du, edges, baseline=None, color=REFERENCE["color"],
+    ref = j_ref / du
+    ax.stairs(ref, edges, baseline=None, color=REFERENCE["color"],
               ls=REFERENCE["ls"], lw=REFERENCE["lw"], label=REFERENCE["label"],
               zorder=2)
+    fick = {}
     for key, style in METHODS.items():
         j = data["j_fick"][key]
+        fick[key] = j / du
         integral = 100.0 * np.abs(j - j_ref).sum() / np.abs(j_ref).sum()
-        ax.stairs(j / du, edges, baseline=None, color=style["color"], ls=style["ls"],
-                  lw=1.2, label=f"{style['label']}  ({integral:.1f} %)", zorder=3)
+        ax.stairs(fick[key], edges, baseline=None, color=style["color"],
+                  ls=style["ls"], lw=1.2,
+                  label=f"{style['label']}  ({integral:.1f} %)", zorder=3)
 
     ax.set_xscale("log")
     ax.set_yscale("log")
@@ -142,6 +186,7 @@ def plot(data, out_stem):
         axis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=20))
         axis.set_minor_formatter(NullFormatter())
     ax.set_xlim(edges[0], edges[-1])
+    _clip_outliers(ax, edges, ref, fick)
 
     ax.grid(True, which="major", color="0.88", lw=0.5)
     ax.set_axisbelow(True)
@@ -150,7 +195,7 @@ def plot(data, out_stem):
 
     ax.legend(title=r"(integral error $\|J^{\mathrm{Fick}}-J^{\mathrm{ref}}\|_1"
                     r"\,/\,\|J^{\mathrm{ref}}\|_1$)",
-              title_fontsize=8.5, loc="lower right", frameon=True, framealpha=0.95,
+              title_fontsize=8.5, loc=legend_loc, frameon=True, framealpha=0.95,
               edgecolor="0.8", fancybox=False)
 
     for ext in ("pdf", "png"):
@@ -173,7 +218,7 @@ def main():
 
     data = compute(case, width)
     out = args.out or case["out_dir"] / f"fick_current_lethargy_h{width:g}cm"
-    plot(data, out)
+    plot(data, out, legend_loc=case["legend_loc"])
     print(f"wrote {out}.pdf / .png")
 
 
