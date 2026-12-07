@@ -84,6 +84,28 @@ CASES = {
         default_width=0.5,
         legend_loc="lower left",
     ),
+    # 172-group structure, current surface 0.5 cm from the vacuum boundary.
+    # Its res.m (122 MB) exceeds GitHub's file limit and is not in the
+    # repository: keep it at `res` or pass --res.
+    "172g_watt_highgrad": dict(
+        n_groups=172,
+        res=REPO / "172g/172g_watt_highgrad/172g_res.m",
+        det=REPO / "172g/172g_watt_highgrad/172g_det0.m",
+        cmm=REPO / "172g/cmm_172g_watt/cmm_res.m",
+        out_dir=REPO / "172g/172g_watt_highgrad",
+        pairs={
+            0.01: ("det_cu1", "det_cu2"),
+            0.1: ("det_cu3", "det_cu4"),
+            0.5: ("det_cu5", "det_cu6"),
+        },
+        # 0.01 cm is too noisy (median 1 sigma 24 %); 0.5 cm, whose outer cell
+        # runs up to the vacuum boundary, is 10-13 % high above 10 keV. 0.1 cm
+        # agrees with 0.01 cm within noise (-0.2 +- 1.8 % below 1 MeV). Its
+        # gradient is negative in the top two groups (14.9-19.6 MeV, 1 sigma
+        # 350-750 %), which carry 0.006 % of the current.
+        default_width=0.1,
+        legend_loc="lower center",
+    ),
     "70g_20MeV": dict(
         n_groups=70,
         res=REPO / "70g/70g_20MeV/70g_res.m",
@@ -163,16 +185,35 @@ def compute(case, width):
     )
 
 
+def _note_negative(ax, edges, ref, fick):
+    """Point one note at the groups where a Fick current is negative.
+
+    A log axis cannot show them, so plot() leaves them as gaps. In these
+    cases they come from a finite-difference gradient that is pure noise.
+    """
+    neg = np.flatnonzero(np.any([v <= 0 for v in fick.values()], axis=0))
+    if not neg.size:
+        return
+    lo, hi = neg.min(), neg.max()
+    x = np.sqrt(edges[lo] * edges[hi + 1])
+    y = np.sqrt(ref[lo:hi + 1].min() * ref[lo:hi + 1].max())
+    ax.annotate("Fick < 0 here: gradient\nwithin noise, not drawn",
+                xy=(x, y), xytext=(-30, 30), textcoords="offset points",
+                ha="right", va="bottom", fontsize=8.5, color="0.2",
+                arrowprops=dict(arrowstyle="->", color="0.2", lw=0.7,
+                                relpos=(1.0, 0.0), shrinkA=0, shrinkB=2))
+
+
 def _clip_outliers(ax, edges, ref, fick, factor=0.1):
     """Keep the log y-axis on the bulk of the data.
 
-    Fick values below `factor` times the smallest reference value (e.g. a
-    near-zero CMM coefficient in a sink group) would stretch the axis by
-    decades; put the axis floor below the remaining data instead and label
+    Positive Fick values below `factor` times the smallest reference value
+    (e.g. a near-zero CMM coefficient in a sink group) would stretch the axis
+    by decades; put the axis floor below the remaining data instead and label
     each off-scale group with its value.
     """
     floor = factor * ref.min()
-    off = {k: np.flatnonzero(v < floor) for k, v in fick.items()}
+    off = {k: np.flatnonzero((v > 0) & (v < floor)) for k, v in fick.items()}
     if not any(idx.size for idx in off.values()):
         return
     in_range = np.concatenate([ref] + [v[v >= floor] for v in fick.values()])
@@ -218,7 +259,9 @@ def plot(data, out_stem, legend_loc="lower right"):
         j = data["j_fick"][key]
         fick[key] = j / du
         integral = 100.0 * np.abs(j - j_ref).sum() / np.abs(j_ref).sum()
-        ax.stairs(fick[key], edges, baseline=None, color=style["color"],
+        # NaN leaves a gap where the log axis cannot show the value.
+        ax.stairs(np.where(fick[key] > 0, fick[key], np.nan), edges,
+                  baseline=None, color=style["color"],
                   ls=style["ls"], lw=1.2,
                   label=f"{style['label']}  ({integral:.1f} %)", zorder=3)
 
@@ -230,6 +273,7 @@ def plot(data, out_stem, legend_loc="lower right"):
         axis.set_minor_formatter(NullFormatter())
     ax.set_xlim(edges[0], edges[-1])
     _clip_outliers(ax, edges, ref, fick)
+    _note_negative(ax, edges, ref, fick)
 
     ax.grid(True, which="major", color="0.88", lw=0.5)
     ax.set_axisbelow(True)
