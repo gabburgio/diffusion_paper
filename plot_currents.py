@@ -65,6 +65,25 @@ CASES = {
         default_width=0.1,
         legend_loc="lower right",
     ),
+    # 175-group (VITAMIN-J) structure. Its res.m (126 MB) exceeds GitHub's file
+    # limit and is not in the repository: keep it at `res` or pass --res.
+    "175g_watt": dict(
+        n_groups=175,
+        res=REPO / "175g/175g_watt/175g_res.m",
+        det=REPO / "175g/175g_watt/175g_det0.m",
+        cmm=REPO / "175g/cmm_175g_watt/cmm_res.m",
+        out_dir=REPO / "175g/175g_watt",
+        pairs={
+            0.1: ("det_cu1", "det_cu2"),
+            0.5: ("det_cu3", "det_cu4"),
+            1.0: ("det_cu5", "det_cu6"),
+        },
+        # The narrow groups make the 0.1 cm gradient noisy (1 sigma ~5 %, up to
+        # >50 % above 5 MeV); 0.5 cm is ~12x quieter and only -1.05 +- 0.12 %
+        # off the 0.1 cm one, while 1.0 cm is -12.5 % off.
+        default_width=0.5,
+        legend_loc="lower left",
+    ),
     "70g_20MeV": dict(
         n_groups=70,
         res=REPO / "70g/70g_20MeV/70g_res.m",
@@ -233,6 +252,8 @@ def main():
     parser.add_argument("--width", type=float, default=None,
                         help="gcu cell width h in cm used for the gradient")
     parser.add_argument("--out", default=None, help="output path without extension")
+    parser.add_argument("--res", default=None,
+                        help="res.m with the gcu fluxes, if not at the case's default path")
     args = parser.parse_args()
 
     case = CASES[args.case]
@@ -240,6 +261,8 @@ def main():
     if width not in case["pairs"]:
         parser.error(f"--width must be one of {sorted(case['pairs'])}")
 
+    if args.res is not None:
+        case = dict(case, res=Path(args.res))
     data = compute(case, width)
     out = args.out or case["out_dir"] / f"fick_current_lethargy_h{width:g}cm"
     plot(data, out, legend_loc=case["legend_loc"])
