@@ -33,7 +33,9 @@ from matplotlib.ticker import LogLocator, NullFormatter
 REPO = Path(__file__).resolve().parent
 
 # Cases. `pairs` maps cell width h (cm) -> (inner, outer) gcu universes that
-# straddle the current surface; `legend_loc` puts the legend in an empty corner.
+# straddle the current surface; `legend_loc` puts the legend in an empty corner;
+# optional `skip_bottom_groups` drops that many lowest-energy groups from the
+# plot and the integral errors.
 CASES = {
     "69g_watt": dict(
         n_groups=69,
@@ -72,6 +74,11 @@ CASES = {
         pairs={1.0: ("det_cu1", "det_cu2")},
         default_width=1.0,
         legend_loc="upper left",
+        # The structure stops at 10.7 eV: neutrons leave the bottom group
+        # mostly by scattering below it, which Serpent's CMM tally does not
+        # count, so CMM_DIFFCOEF there is ~1e-3 of its true value. Left out of
+        # the plot and of the integral errors.
+        skip_bottom_groups=1,
     ),
 }
 
@@ -126,11 +133,14 @@ def compute(case, width):
 
     j_fick = {k: d @ minus_grad for k, d in D.items()}
 
-    # Return everything in ascending energy for plotting with stairs().
+    # Return everything in ascending energy for plotting with stairs(),
+    # dropping excluded bottom groups only now, after the full-structure
+    # matrix D has been applied.
+    k = case.get("skip_bottom_groups", 0)
     return dict(
-        edges=edges[::-1],
-        j_ref=j_ref[::-1],
-        j_fick={k: v[::-1] for k, v in j_fick.items()},
+        edges=edges[::-1][k:],
+        j_ref=j_ref[::-1][k:],
+        j_fick={key: v[::-1][k:] for key, v in j_fick.items()},
     )
 
 
