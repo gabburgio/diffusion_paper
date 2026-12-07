@@ -102,7 +102,8 @@ CASES = {
         # runs up to the vacuum boundary, is 10-13 % high above 10 keV. 0.1 cm
         # agrees with 0.01 cm within noise (-0.2 +- 1.8 % below 1 MeV). Its
         # gradient is negative in the top two groups (14.9-19.6 MeV, 1 sigma
-        # 350-750 %), which carry 0.006 % of the current.
+        # 350-750 %), which carry 0.006 % of the current; the log axis cannot
+        # show the negative Fick values, so the Fick curves stop at 14.9 MeV.
         default_width=0.1,
         legend_loc="lower center",
     ),
@@ -185,25 +186,6 @@ def compute(case, width):
     )
 
 
-def _note_negative(ax, edges, ref, fick):
-    """Point one note at the groups where a Fick current is negative.
-
-    A log axis cannot show them, so plot() leaves them as gaps. In these
-    cases they come from a finite-difference gradient that is pure noise.
-    """
-    neg = np.flatnonzero(np.any([v <= 0 for v in fick.values()], axis=0))
-    if not neg.size:
-        return
-    lo, hi = neg.min(), neg.max()
-    x = np.sqrt(edges[lo] * edges[hi + 1])
-    y = np.sqrt(ref[lo:hi + 1].min() * ref[lo:hi + 1].max())
-    ax.annotate("Fick < 0 here: gradient\nwithin noise, not drawn",
-                xy=(x, y), xytext=(-30, 30), textcoords="offset points",
-                ha="right", va="bottom", fontsize=8.5, color="0.2",
-                arrowprops=dict(arrowstyle="->", color="0.2", lw=0.7,
-                                relpos=(1.0, 0.0), shrinkA=0, shrinkB=2))
-
-
 def _clip_outliers(ax, edges, ref, fick, factor=0.1):
     """Keep the log y-axis on the bulk of the data.
 
@@ -273,7 +255,6 @@ def plot(data, out_stem, legend_loc="lower right"):
         axis.set_minor_formatter(NullFormatter())
     ax.set_xlim(edges[0], edges[-1])
     _clip_outliers(ax, edges, ref, fick)
-    _note_negative(ax, edges, ref, fick)
 
     ax.grid(True, which="major", color="0.88", lw=0.5)
     ax.set_axisbelow(True)
