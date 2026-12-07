@@ -1,4 +1,4 @@
-"""Per-group relative error of Fick's-law currents with respect to the tallied current.
+"""Reference and Fick's-law currents per unit lethargy versus energy.
 
 For each energy group g the Fick current  J_g = sum_h D_gh * (-dphi_h/dx)  is built
 with three diffusion coefficients and compared with the reference net current
@@ -12,17 +12,14 @@ All coefficients come from the infinite-medium CMM run; the flux gradient is a
 central finite difference between two gcu cells of width h placed on either
 side of the current surface.
 
-The figure shows eps_g = (J_g^Fick - J_g^ref) / J_g^ref.  The legend also gives
-the integral error ||J^Fick - J^ref||_1 / ||J^ref||_1 (the number the earlier
-current plots carried), which is the current-weighted mean of |eps_g|.
-The gray band is the +/- 2 sigma Monte Carlo uncertainty of the ratio
-J^Fick/J^ref, combining the detector error of J^ref and the error of the
-finite-difference gradient in quadrature (tallies treated as independent; the
-uncertainty of D, <= 0.13 %, is neglected).
+Group currents are divided by the group lethargy width
+du_g = ln(E_{g-1} / E_g), so that the area under the curve on a log-energy axis
+is proportional to the current. The legend gives the integral error
+||J^Fick - J^ref||_1 / ||J^ref||_1 of each Fick current.
 
 Usage
-    python plot_rel_err.py                 # 69g_watt, 0.1 cm cells (default)
-    python plot_rel_err.py --width 0.7     # same case, 0.7 cm cells
+    python plot_currents.py                 # 69g_watt, 0.1 cm cells (default)
+    python plot_currents.py --width 0.7     # same case, 0.7 cm cells
 """
 
 import argparse
@@ -56,10 +53,11 @@ CASES = {
 # Drawing order = legend order. CMM last so it sits on top.
 # Colors: CVD-validated categorical trio (orange / aqua / blue); line style is
 # a second encoding so the curves stay distinguishable in grayscale print.
+REFERENCE = dict(label="Reference (Monte Carlo tally)", color="0.1", ls="-", lw=2.4)
 METHODS = {
-    "os": dict(label="Out-scatter", color="#f47230", ls=(0, (4, 1.5))),
-    "mg": dict(label="Multigroup matrix", color="#00b894", ls=(0, (1, 1))),
-    "cmm": dict(label="CMM", color="#257de0", ls="-"),
+    "os": dict(label="Fick, out-scatter $D$", color="#f47230", ls=(0, (4, 1.5))),
+    "mg": dict(label="Fick, multigroup matrix $D$", color="#00b894", ls=(0, (1, 1))),
+    "cmm": dict(label="Fick, CMM $D$", color="#257de0", ls="-"),
 }
 
 
@@ -73,8 +71,8 @@ def p1_matrix_diffcoef(sigma_t, sigma_s1):
 
 
 def compute(case, width):
-    """Return energy edges (ascending), reference current and Fick currents
-    (ascending energy), and the relative 1-sigma uncertainty of J^Fick/J^ref."""
+    """Return energy edges, reference current and Fick currents, all in
+    ascending energy."""
     G = case["n_groups"]
 
     # Diffusion coefficients (infinite-medium CMM run). Group order: fast -> thermal.
@@ -93,15 +91,11 @@ def compute(case, width):
     # current detector also integrates over.
     res = srp.read(str(case["res"]))
     inner, outer = (res.getUniv(name, 0, 0) for name in case["pairs"][width])
-    f_in, f_out = inner.infExp["infFlx"], outer.infExp["infFlx"]
-    u_in, u_out = inner.infUnc["infFlx"], outer.infUnc["infFlx"]
-    minus_grad = (f_in - f_out) / width**2
-    grad_relunc = np.hypot(f_in * u_in, f_out * u_out) / np.abs(f_in - f_out)
+    minus_grad = (inner.infExp["infFlx"] - outer.infExp["infFlx"]) / width**2
 
     # Reference current. Detector bins run thermal -> fast: flip to fast -> thermal.
     det = srp.read(str(case["det"])).detectors["curr"]
     j_ref = -np.flip(np.asarray(det.tallies))
-    j_ref_relunc = np.flip(np.asarray(det.errors))
 
     j_fick = {k: d @ minus_grad for k, d in D.items()}
 
@@ -110,12 +104,12 @@ def compute(case, width):
         edges=edges[::-1],
         j_ref=j_ref[::-1],
         j_fick={k: v[::-1] for k, v in j_fick.items()},
-        ratio_relunc=np.hypot(j_ref_relunc, grad_relunc)[::-1],
     )
 
 
 def plot(data, out_stem):
     edges, j_ref = data["edges"], data["j_ref"]
+    du = np.log(edges[1:] / edges[:-1])                   # lethargy width per group
 
     plt.rcParams.update({
         "font.size": 10,
@@ -129,40 +123,34 @@ def plot(data, out_stem):
         "xtick.minor.width": 0.4,
         "ytick.minor.width": 0.4,
         "mathtext.fontset": "dejavusans",
-        "axes.unicode_minus": True,
     })
     fig, ax = plt.subplots(figsize=(7.0, 4.2), layout="constrained")
 
-    # +/- 2 sigma statistical band around zero.
-    band = 200.0 * data["ratio_relunc"]
-    ax.stairs(band, edges, baseline=-band, fill=True, color="0.86", lw=0,
-              label=r"$\pm 2\sigma$ statistical", zorder=1)
-    ax.axhline(0.0, color="0.25", lw=0.6, zorder=2)
-
+    ax.stairs(j_ref / du, edges, baseline=None, color=REFERENCE["color"],
+              ls=REFERENCE["ls"], lw=REFERENCE["lw"], label=REFERENCE["label"],
+              zorder=2)
     for key, style in METHODS.items():
         j = data["j_fick"][key]
-        eps = 100.0 * (j / j_ref - 1.0)
         integral = 100.0 * np.abs(j - j_ref).sum() / np.abs(j_ref).sum()
-        ax.stairs(eps, edges, baseline=None, color=style["color"], ls=style["ls"],
-                  lw=1.3, label=f"{style['label']} ({integral:.1f} %)", zorder=3)
+        ax.stairs(j / du, edges, baseline=None, color=style["color"], ls=style["ls"],
+                  lw=1.2, label=f"{style['label']}  ({integral:.1f} %)", zorder=3)
 
     ax.set_xscale("log")
+    ax.set_yscale("log")
+    for axis in (ax.xaxis, ax.yaxis):
+        axis.set_major_locator(LogLocator(base=10, numticks=20))
+        axis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=20))
+        axis.set_minor_formatter(NullFormatter())
     ax.set_xlim(edges[0], edges[-1])
-    ax.xaxis.set_major_locator(LogLocator(base=10, numticks=20))
-    ax.xaxis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=20))
-    ax.xaxis.set_minor_formatter(NullFormatter())
 
     ax.grid(True, which="major", color="0.88", lw=0.5)
     ax.set_axisbelow(True)
     ax.set_xlabel("Energy (MeV)")
-    ax.set_ylabel(r"$(J_g^{\mathrm{Fick}} - J_g^{\mathrm{ref}})\,/\,J_g^{\mathrm{ref}}$  (%)")
+    ax.set_ylabel(r"Current per unit lethargy, $J_g/\Delta u_g$ (arb. units)")
 
-    handles, labels = ax.get_legend_handles_labels()
-    # Methods first, uncertainty band last.
-    order = list(range(1, len(handles))) + [0]
-    ax.legend([handles[i] for i in order], [labels[i] for i in order],
-              title=r"Diffusion coefficient (integral $L_1$ error)",
-              title_fontsize=9, loc="upper left", frameon=True, framealpha=0.95,
+    ax.legend(title=r"(integral error $\|J^{\mathrm{Fick}}-J^{\mathrm{ref}}\|_1"
+                    r"\,/\,\|J^{\mathrm{ref}}\|_1$)",
+              title_fontsize=8.5, loc="lower right", frameon=True, framealpha=0.95,
               edgecolor="0.8", fancybox=False)
 
     for ext in ("pdf", "png"):
@@ -184,7 +172,7 @@ def main():
         parser.error(f"--width must be one of {sorted(case['pairs'])}")
 
     data = compute(case, width)
-    out = args.out or case["out_dir"] / f"fick_rel_err_h{width:g}cm"
+    out = args.out or case["out_dir"] / f"fick_current_lethargy_h{width:g}cm"
     plot(data, out)
     print(f"wrote {out}.pdf / .png")
 
