@@ -20,6 +20,7 @@ is proportional to the current. The legend gives the integral error
 Usage
     python plot_currents.py                 # 69g_watt, 0.1 cm cells (default)
     python plot_currents.py --width 0.7     # same case, 0.7 cm cells
+    python plot_currents.py --ylinear       # linear current axis (lin-log plot)
 """
 
 import argparse
@@ -28,12 +29,14 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import serpentTools as srp
-from matplotlib.ticker import LogLocator, NullFormatter
+from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter
 
 REPO = Path(__file__).resolve().parent
 
 # Cases. `pairs` maps cell width h (cm) -> (inner, outer) gcu universes that
-# straddle the current surface; `legend_loc` puts the legend in an empty corner;
+# straddle the current surface; `legend_loc` puts the legend in an empty corner
+# of the log-log plot and `legend_loc_linear` (a loc, or (loc, bbox_to_anchor);
+# default "upper left") in one of the lin-log plot;
 # optional `skip_bottom_groups` drops that many lowest-energy groups from the
 # plot and the integral errors.
 CASES = {
@@ -50,6 +53,7 @@ CASES = {
         },
         default_width=0.1,
         legend_loc="lower right",
+        legend_loc_linear=("upper center", (0.58, 1.0)),   # between the two peaks
     ),
     # Same Watt source, current surface 0.5 cm from the vacuum boundary.
     "69g_watt_highgrad": dict(
@@ -64,6 +68,7 @@ CASES = {
         },
         default_width=0.1,
         legend_loc="lower right",
+        legend_loc_linear=("upper center", (0.58, 1.0)),   # between the two peaks
     ),
     # 175-group (VITAMIN-J) structure. Its res.m (126 MB) exceeds GitHub's file
     # limit and is not in the repository: keep it at `res` or pass --res.
@@ -103,9 +108,11 @@ CASES = {
         # agrees with 0.01 cm within noise (-0.2 +- 1.8 % below 1 MeV). Its
         # gradient is negative in the top two groups (14.9-19.6 MeV, 1 sigma
         # 350-750 %), which carry 0.006 % of the current; the log axis cannot
-        # show the negative Fick values, so the Fick curves stop at 14.9 MeV.
+        # show the negative Fick values, so the Fick curves stop at 14.9 MeV
+        # there; the lin-log plot draws them (indistinguishable from zero).
         default_width=0.1,
         legend_loc="lower center",
+        legend_loc_linear=("upper center", (0.58, 1.0)),   # between the two peaks
     ),
     "70g_20MeV": dict(
         n_groups=70,
@@ -213,7 +220,9 @@ def _clip_outliers(ax, edges, ref, fick, factor=0.1):
                                         relpos=(0.0, 0.0), shrinkA=0, shrinkB=0))
 
 
-def plot(data, out_stem, legend_loc="lower right"):
+def plot(data, out_stem, legend_loc="lower right", legend_anchor=None, ylinear=False):
+    """Log-energy axis; log current axis, or linear one if `ylinear`. On the
+    linear axis equal areas under the curves are equal currents."""
     edges, j_ref = data["edges"], data["j_ref"]
     du = np.log(edges[1:] / edges[:-1])                   # lethargy width per group
 
@@ -241,20 +250,32 @@ def plot(data, out_stem, legend_loc="lower right"):
         j = data["j_fick"][key]
         fick[key] = j / du
         integral = 100.0 * np.abs(j - j_ref).sum() / np.abs(j_ref).sum()
-        # NaN leaves a gap where the log axis cannot show the value.
-        ax.stairs(np.where(fick[key] > 0, fick[key], np.nan), edges,
+        # On the log axis NaN leaves a gap where the value cannot be shown.
+        shown = fick[key] if ylinear else np.where(fick[key] > 0, fick[key], np.nan)
+        ax.stairs(shown, edges,
                   baseline=None, color=style["color"],
                   ls=style["ls"], lw=1.2,
                   label=f"{style['label']}  ({integral:.1f} %)", zorder=3)
 
     ax.set_xscale("log")
-    ax.set_yscale("log")
-    for axis in (ax.xaxis, ax.yaxis):
+    if not ylinear:
+        ax.set_yscale("log")
+    for axis in (ax.xaxis,) if ylinear else (ax.xaxis, ax.yaxis):
         axis.set_major_locator(LogLocator(base=10, numticks=20))
         axis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10), numticks=20))
         axis.set_minor_formatter(NullFormatter())
     ax.set_xlim(edges[0], edges[-1])
-    _clip_outliers(ax, edges, ref, fick)
+    if ylinear:
+        # Axis from zero (or the lowest negative value) with a x10^n multiplier.
+        lowest = min(0.0, *(v.min() for v in fick.values()))
+        ax.set_ylim(bottom=1.05 * lowest)
+        if lowest < 0:
+            ax.axhline(0.0, color="0.6", lw=0.6, zorder=1)
+        fmt = ScalarFormatter(useMathText=True)
+        fmt.set_powerlimits((0, 0))
+        ax.yaxis.set_major_formatter(fmt)
+    else:
+        _clip_outliers(ax, edges, ref, fick)
 
     ax.grid(True, which="major", color="0.88", lw=0.5)
     ax.set_axisbelow(True)
@@ -263,7 +284,8 @@ def plot(data, out_stem, legend_loc="lower right"):
 
     ax.legend(title=r"(integral error $\|J^{\mathrm{Fick}}-J^{\mathrm{ref}}\|_1"
                     r"\,/\,\|J^{\mathrm{ref}}\|_1$)",
-              title_fontsize=8.5, loc=legend_loc, frameon=True, framealpha=0.95,
+              title_fontsize=8.5, loc=legend_loc, bbox_to_anchor=legend_anchor,
+              frameon=True, framealpha=0.95,
               edgecolor="0.8", fancybox=False)
 
     for ext in ("pdf", "png"):
@@ -279,6 +301,8 @@ def main():
     parser.add_argument("--out", default=None, help="output path without extension")
     parser.add_argument("--res", default=None,
                         help="res.m with the gcu fluxes, if not at the case's default path")
+    parser.add_argument("--ylinear", action="store_true",
+                        help="linear current axis (lin-log plot, file suffix _linlog)")
     args = parser.parse_args()
 
     case = CASES[args.case]
@@ -289,8 +313,11 @@ def main():
     if args.res is not None:
         case = dict(case, res=Path(args.res))
     data = compute(case, width)
-    out = args.out or case["out_dir"] / f"fick_current_lethargy_h{width:g}cm"
-    plot(data, out, legend_loc=case["legend_loc"])
+    suffix = "_linlog" if args.ylinear else ""
+    out = args.out or case["out_dir"] / f"fick_current_lethargy_h{width:g}cm{suffix}"
+    loc = case.get("legend_loc_linear", "upper left") if args.ylinear else case["legend_loc"]
+    loc, anchor = (loc, None) if isinstance(loc, str) else loc
+    plot(data, out, legend_loc=loc, legend_anchor=anchor, ylinear=args.ylinear)
     print(f"wrote {out}.pdf / .png")
 
 
